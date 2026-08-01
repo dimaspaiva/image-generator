@@ -6,7 +6,7 @@
 
 ## What this is
 
-A Node.js/TypeScript CLI pipeline for LP COMEX. It takes a list of Q&A pairs and a set of
+A Node.js/TypeScript CLI pipeline. It takes a list of Q&A pairs and a set of
 background images, and generates one Instagram post image per **question × image** combination
 (full cross-join — every question gets a variant against every image). The question is rendered
 as on-image text; the answer becomes the Instagram caption. Output is handed off to the social
