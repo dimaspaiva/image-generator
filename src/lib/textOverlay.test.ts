@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildOverlaySvg, wrapText } from "./textOverlay.js";
+import { buildOverlaySvg, wrapText, wrapWords } from "./textOverlay.js";
 
 describe("wrapText", () => {
   it("keeps a short line on a single line", () => {
@@ -35,6 +35,27 @@ describe("wrapText", () => {
   });
 });
 
+describe("wrapWords", () => {
+  it("keeps the bold flag attached to each word across line breaks", () => {
+    const words = [
+      { text: "a", bold: false },
+      { text: "b", bold: true },
+      { text: "c", bold: false },
+    ];
+    expect(wrapWords(words, 3)).toEqual([
+      [
+        { text: "a", bold: false },
+        { text: "b", bold: true },
+      ],
+      [{ text: "c", bold: false }],
+    ]);
+  });
+
+  it("returns no lines for an empty word list", () => {
+    expect(wrapWords([], 20)).toEqual([]);
+  });
+});
+
 describe("buildOverlaySvg", () => {
   it("produces well-formed SVG with one <text> element per wrapped line", () => {
     const svg = buildOverlaySvg("Short question?", 1080, 1350).toString("utf-8");
@@ -67,6 +88,39 @@ describe("buildOverlaySvg", () => {
     const svg = buildOverlaySvg("Q?", 1080, 1350).toString("utf-8");
     expect(svg).toContain("<rect");
     expect(svg).toContain("rgba(0, 0, 0, 0.55)");
+  });
+
+  describe("with bold markup", () => {
+    it("renders a marked word in a bold tspan and the rest in a normal tspan", () => {
+      const svg = buildOverlaySvg("This is **great**", 1080, 1350).toString("utf-8");
+      expect(svg).toContain('<tspan font-weight="normal">This is</tspan>');
+      expect(svg).toContain('<tspan font-weight="bold"> great</tspan>');
+    });
+
+    it("groups a multi-word bold phrase into a single bold tspan", () => {
+      const svg = buildOverlaySvg("before **two words** after", 1080, 1350).toString("utf-8");
+      expect(svg).toContain('<tspan font-weight="bold"> two words</tspan>');
+    });
+
+    it("renders plain questions as a single normal-weight tspan", () => {
+      const svg = buildOverlaySvg("Short question?", 1080, 1350).toString("utf-8");
+      expect(svg).toContain('<tspan font-weight="normal">Short question?</tspan>');
+      expect(svg).not.toContain("bold");
+    });
+
+    it("escapes XML-sensitive characters inside a bold run", () => {
+      const svg = buildOverlaySvg('Is **"A & B"** ok?', 1080, 1350).toString("utf-8");
+      expect(svg).toContain("&amp;");
+      expect(svg).toContain("&quot;");
+    });
+
+    it("marks text as xml:space=preserve so the space between runs survives rendering", () => {
+      // SVG renderers trim leading whitespace of each tspan's own text node by default, which
+      // would otherwise swallow the space between a normal run and the next bold run (e.g.
+      // "o" + " melhor" rendering as "omelhor"). xml:space="preserve" is what prevents that.
+      const svg = buildOverlaySvg("This is **great**", 1080, 1350).toString("utf-8");
+      expect(svg).toContain('xml:space="preserve"');
+    });
   });
 
   describe("with margins", () => {

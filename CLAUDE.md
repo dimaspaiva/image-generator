@@ -33,6 +33,12 @@ Requires **Node 24.18.1** exactly (see `engines` in `package.json`).
 - **Overlay style**: centered question text, bold white sans-serif, semi-transparent dark band
   behind it, word-wrapped. No branding/logo compositing — background images can carry their own
   branding.
+- **Selective bold text**: wrap word(s)/phrases in `**double asterisks**` inside a `question`
+  string to render just those words bold on the image; everything else renders in regular
+  weight (this is the default now — questions with no `**` markup render fully regular, not
+  bold like before). Markdown-style, parsed by `src/lib/boldText.ts`. Only meaningful in
+  `question` — don't use `**` in `answer`, it isn't interpreted there and shows up as literal
+  asterisks in the caption CSV.
 - **Per-image text positioning (`input/margins.json`, optional)**: keyed by image filename,
   CSS-style `{ top, right, bottom, left }` in pixels against the fixed 1080x1350 canvas. These
   define a box inset from the canvas edges; the band is resized/repositioned to exactly fill
@@ -78,6 +84,7 @@ src/
     loadQuestions.ts         parse + validate questions-answers.json
     loadImages.ts            read + naturally sort input/images/
     loadMargins.ts           parse + validate margins.json, missing file -> {}
+    boldText.ts              parse **bold** markup in a question into tagged words
     filename.ts              slugify, first-N-words, image-name word, timestamp, filename build
     textOverlay.ts            word-wrap + SVG overlay builder (auto-band or fixed margin box)
     generatePost.ts          sharp resize/crop + composite -> JPEG file
@@ -93,3 +100,8 @@ src/
 - Filenames and CSV rows both need to survive a manual human handoff (Google Sheets import,
   browsing `output/posts/`), which is why both are designed defensively around messy real-world
   text (commas, semicolons, accents, punctuation-only edge cases falling back to `"post"`).
+- Mixed bold/regular text in the overlay is built as sibling `<tspan>` elements inside one
+  `<text text-anchor="middle">` (no manual width math needed — the SVG spec centers the whole
+  chunk as a unit). The `<text>` element must carry `xml:space="preserve"`, or renderers trim
+  the leading space of each tspan's own text node and words at a bold/regular boundary run
+  together (e.g. "o melhor" rendering as "omelhor") — hit this exact bug once, worth remembering.

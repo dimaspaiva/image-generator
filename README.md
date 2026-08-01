@@ -23,6 +23,12 @@ questions and `N` images produce `Q * N` posts.
 
    `question` becomes the text rendered on the image. `answer` becomes the Instagram caption.
 
+   To bold specific words on the image, wrap them in `**double asterisks**` inside `question`
+   (Markdown-style, works for phrases too), e.g.
+   `"Qual é o **melhor regime tributário** para importar?"` renders "melhor regime tributário"
+   bold and the rest of the sentence in regular weight. Don't use `**` in `answer` — it isn't
+   interpreted there and would show up as literal asterisks in the caption.
+
 2. `input/images/` — a folder of background images (`.jpg`, `.jpeg`, `.png`, `.webp`). Every
    question is rendered once per image in this folder, in natural filename order.
 
