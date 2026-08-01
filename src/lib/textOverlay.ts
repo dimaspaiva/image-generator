@@ -3,11 +3,13 @@ import {
   CANVAS_WIDTH,
   OVERLAY_BAND_COLOR,
   OVERLAY_BAND_VERTICAL_PADDING,
+  OVERLAY_BOX_TEXT_PADDING,
   OVERLAY_FONT_SIZE,
   OVERLAY_LINE_HEIGHT,
   OVERLAY_MAX_CHARS_PER_LINE,
   OVERLAY_TEXT_COLOR,
 } from "../config.js";
+import type { Margins } from "../types.js";
 
 function escapeXml(value: string): string {
   return value
@@ -40,11 +42,17 @@ export function wrapText(text: string, maxCharsPerLine: number): string[] {
   return lines;
 }
 
-export function buildOverlaySvg(
-  question: string,
-  width: number = CANVAS_WIDTH,
-  height: number = CANVAS_HEIGHT,
-): Buffer {
+function renderTextLines(lines: string[], centerX: number, firstLineY: number): string {
+  const lineHeightPx = OVERLAY_FONT_SIZE * OVERLAY_LINE_HEIGHT;
+  return lines
+    .map((line, index) => {
+      const y = firstLineY + index * lineHeightPx;
+      return `<text x="${centerX}" y="${y}" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="${OVERLAY_FONT_SIZE}" fill="${OVERLAY_TEXT_COLOR}">${escapeXml(line)}</text>`;
+    })
+    .join("");
+}
+
+function buildAutoBandSvg(question: string, width: number, height: number): string {
   const lines = wrapText(question, OVERLAY_MAX_CHARS_PER_LINE);
   const lineHeightPx = OVERLAY_FONT_SIZE * OVERLAY_LINE_HEIGHT;
   const textBlockHeight = lines.length * lineHeightPx;
@@ -52,17 +60,57 @@ export function buildOverlaySvg(
   const bandY = (height - bandHeight) / 2;
   const firstLineY = bandY + OVERLAY_BAND_VERTICAL_PADDING + OVERLAY_FONT_SIZE * 0.8;
 
-  const textLines = lines
-    .map((line, index) => {
-      const y = firstLineY + index * lineHeightPx;
-      return `<text x="${width / 2}" y="${y}" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="${OVERLAY_FONT_SIZE}" fill="${OVERLAY_TEXT_COLOR}">${escapeXml(line)}</text>`;
-    })
-    .join("");
+  const textLines = renderTextLines(lines, width / 2, firstLineY);
 
-  const svg = `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+  return `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
     <rect x="0" y="${bandY}" width="${width}" height="${bandHeight}" fill="${OVERLAY_BAND_COLOR}" />
     ${textLines}
   </svg>`;
+}
 
+function buildFixedBoxSvg(
+  question: string,
+  width: number,
+  height: number,
+  margins: Margins,
+): string {
+  const boxX = margins.left;
+  const boxY = margins.top;
+  const boxWidth = width - margins.left - margins.right;
+  const boxHeight = height - margins.top - margins.bottom;
+
+  if (boxWidth <= 0 || boxHeight <= 0) {
+    throw new Error(
+      `Margins leave no room for text: box would be ${boxWidth}x${boxHeight} on a ${width}x${height} canvas`,
+    );
+  }
+
+  const wrapWidth = Math.max(boxWidth - OVERLAY_BOX_TEXT_PADDING * 2, 1);
+  const maxCharsPerLine = Math.max(
+    1,
+    Math.round((OVERLAY_MAX_CHARS_PER_LINE * wrapWidth) / CANVAS_WIDTH),
+  );
+  const lines = wrapText(question, maxCharsPerLine);
+  const lineHeightPx = OVERLAY_FONT_SIZE * OVERLAY_LINE_HEIGHT;
+  const textBlockHeight = lines.length * lineHeightPx;
+  const firstLineY = boxY + (boxHeight - textBlockHeight) / 2 + OVERLAY_FONT_SIZE * 0.8;
+
+  const textLines = renderTextLines(lines, boxX + boxWidth / 2, firstLineY);
+
+  return `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+    <rect x="${boxX}" y="${boxY}" width="${boxWidth}" height="${boxHeight}" fill="${OVERLAY_BAND_COLOR}" />
+    ${textLines}
+  </svg>`;
+}
+
+export function buildOverlaySvg(
+  question: string,
+  width: number = CANVAS_WIDTH,
+  height: number = CANVAS_HEIGHT,
+  margins?: Margins,
+): Buffer {
+  const svg = margins
+    ? buildFixedBoxSvg(question, width, height, margins)
+    : buildAutoBandSvg(question, width, height);
   return Buffer.from(svg);
 }

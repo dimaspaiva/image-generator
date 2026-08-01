@@ -26,6 +26,22 @@ questions and `N` images produce `Q * N` posts.
 2. `input/images/` — a folder of background images (`.jpg`, `.jpeg`, `.png`, `.webp`). Every
    question is rendered once per image in this folder, in natural filename order.
 
+3. `input/margins.json` *(optional)* — per-image text positioning, CSS-style. Keyed by the
+   image's filename (matching what's in `input/images/`), pixel values against the fixed
+   1080x1350 canvas:
+
+   ```json
+   {
+     "park-background.jpg": { "top": 900, "right": 60, "bottom": 100, "left": 60 }
+   }
+   ```
+
+   `top/right/bottom/left` define a box inset from the canvas edges; the semi-transparent text
+   band is resized and repositioned to exactly fill that box (so, e.g., a large `top` value pushes
+   the band down near the bottom of the image). Images with no entry in this file (or if the file
+   doesn't exist at all) keep the default behavior: a band auto-sized to the text, vertically
+   centered, full width.
+
 ## Run
 
 ```bash

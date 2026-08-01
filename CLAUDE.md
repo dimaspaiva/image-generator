@@ -33,6 +33,13 @@ Requires **Node 24.18.1** exactly (see `engines` in `package.json`).
 - **Overlay style**: centered question text, bold white sans-serif, semi-transparent dark band
   behind it, word-wrapped. No branding/logo compositing — background images can carry their own
   branding.
+- **Per-image text positioning (`input/margins.json`, optional)**: keyed by image filename,
+  CSS-style `{ top, right, bottom, left }` in pixels against the fixed 1080x1350 canvas. These
+  define a box inset from the canvas edges; the band is resized/repositioned to exactly fill
+  that box (not just padding around an auto-sized band), so asymmetric margins move the band's
+  position, not just its size. Images with no entry (or a missing file entirely) fall back to
+  the default auto-sized, vertically-centered, full-width band — this file is optional/partial by
+  design.
 - **Filename scheme**: `<first-3-words-of-question-slug>_<first-word-of-image-filename>_<timestamp>.jpg`
   — e.g. `qual-e-a_design_20260801T093429105.jpg`. The image-name word is the first
   hyphen/underscore/space-separated token of the background image's filename (extension
@@ -60,6 +67,7 @@ Requires **Node 24.18.1** exactly (see `engines` in `package.json`).
 input/
   questions-answers.json   user-provided: [{ question, answer }, ...]
   images/                  user-provided background images (.jpg/.jpeg/.png/.webp)
+  margins.json             optional, per-image { top, right, bottom, left } text box overrides
 output/
   posts/                   generated post JPEGs
   captions.csv             generated caption sheet for the social media manager
@@ -69,8 +77,9 @@ src/
   lib/                     pure/testable logic, one module + one *.test.ts per concern:
     loadQuestions.ts         parse + validate questions-answers.json
     loadImages.ts            read + naturally sort input/images/
+    loadMargins.ts           parse + validate margins.json, missing file -> {}
     filename.ts              slugify, first-N-words, image-name word, timestamp, filename build
-    textOverlay.ts            word-wrap + SVG overlay builder
+    textOverlay.ts            word-wrap + SVG overlay builder (auto-band or fixed margin box)
     generatePost.ts          sharp resize/crop + composite -> JPEG file
     csv.ts                    RFC4180-style field escaping
     writeCaptionsCsv.ts       builds output/captions.csv

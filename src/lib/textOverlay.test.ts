@@ -68,4 +68,50 @@ describe("buildOverlaySvg", () => {
     expect(svg).toContain("<rect");
     expect(svg).toContain("rgba(0, 0, 0, 0.55)");
   });
+
+  describe("with margins", () => {
+    it("sizes and positions the band rect to exactly match the inset box", () => {
+      const svg = buildOverlaySvg("Q?", 1080, 1350, {
+        top: 100,
+        right: 40,
+        bottom: 400,
+        left: 40,
+      }).toString("utf-8");
+      expect(svg).toContain(
+        '<rect x="40" y="100" width="1000" height="850" fill="rgba(0, 0, 0, 0.55)" />',
+      );
+    });
+
+    it("centers text horizontally within the inset box, not the full canvas", () => {
+      const svg = buildOverlaySvg("Short?", 1080, 1350, {
+        top: 0,
+        right: 680,
+        bottom: 0,
+        left: 0,
+      }).toString("utf-8");
+      // box width = 400, so its horizontal center is x=200, not the canvas center (540)
+      expect(svg).toContain('x="200"');
+      expect(svg).not.toContain('x="540"');
+    });
+
+    it("wraps text narrower when the box is narrower than the full canvas", () => {
+      const question = "What is the single most important lesson you learned this year?";
+      const fullWidthSvg = buildOverlaySvg(question, 1080, 1350).toString("utf-8");
+      const narrowSvg = buildOverlaySvg(question, 1080, 1350, {
+        top: 0,
+        right: 700,
+        bottom: 0,
+        left: 0,
+      }).toString("utf-8");
+
+      const countLines = (svg: string) => (svg.match(/<text/g) ?? []).length;
+      expect(countLines(narrowSvg)).toBeGreaterThan(countLines(fullWidthSvg));
+    });
+
+    it("throws when margins leave no room for the box", () => {
+      expect(() =>
+        buildOverlaySvg("Q?", 1080, 1350, { top: 0, right: 1080, bottom: 0, left: 0 }),
+      ).toThrow(/no room/);
+    });
+  });
 });
