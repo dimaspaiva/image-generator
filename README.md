@@ -4,7 +4,9 @@ Generates Instagram post images from a set of Q&A pairs and a set of background 
 writes a caption sheet for the social media manager.
 
 For **every question**, a variant is generated against **every background image** — so `Q`
-questions and `N` images produce `Q * N` posts.
+questions and `N` images produce `Q * N` posts. The question text is rendered directly on the
+photo — white, centered, no background band behind it — so pick background images with enough
+contrast for the text to stay readable.
 
 ## Requirements
 
@@ -42,11 +44,10 @@ questions and `N` images produce `Q * N` posts.
    }
    ```
 
-   `top/right/bottom/left` define a box inset from the canvas edges; the semi-transparent text
-   band is resized and repositioned to exactly fill that box (so, e.g., a large `top` value pushes
-   the band down near the bottom of the image). Images with no entry in this file (or if the file
-   doesn't exist at all) keep the default behavior: a band auto-sized to the text, vertically
-   centered, full width.
+   `top/right/bottom/left` define a box inset from the canvas edges that the question text is
+   centered within (so, e.g., a large `top` value pushes the text down near the bottom of the
+   image). Images with no entry in this file (or if the file doesn't exist at all) keep the
+   default behavior: text vertically centered on the full canvas.
 
 ## Run
 

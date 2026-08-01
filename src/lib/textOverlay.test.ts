@@ -84,10 +84,9 @@ describe("buildOverlaySvg", () => {
     expect(svg).not.toContain('"A & B" > C');
   });
 
-  it("includes a semi-transparent band rect", () => {
+  it("renders only the text, with no background rect behind it", () => {
     const svg = buildOverlaySvg("Q?", 1080, 1350).toString("utf-8");
-    expect(svg).toContain("<rect");
-    expect(svg).toContain("rgba(0, 0, 0, 0.55)");
+    expect(svg).not.toContain("<rect");
   });
 
   describe("with bold markup", () => {
@@ -124,16 +123,14 @@ describe("buildOverlaySvg", () => {
   });
 
   describe("with margins", () => {
-    it("sizes and positions the band rect to exactly match the inset box", () => {
+    it("renders only the text within the inset box, with no background rect", () => {
       const svg = buildOverlaySvg("Q?", 1080, 1350, {
         top: 100,
         right: 40,
         bottom: 400,
         left: 40,
       }).toString("utf-8");
-      expect(svg).toContain(
-        '<rect x="40" y="100" width="1000" height="850" fill="rgba(0, 0, 0, 0.55)" />',
-      );
+      expect(svg).not.toContain("<rect");
     });
 
     it("centers text horizontally within the inset box, not the full canvas", () => {

@@ -7,8 +7,6 @@ export const OVERLAY_FONT_SIZE = 64;
 export const OVERLAY_LINE_HEIGHT = 1.3;
 export const OVERLAY_MAX_CHARS_PER_LINE = 22;
 export const OVERLAY_TEXT_COLOR = "#ffffff";
-export const OVERLAY_BAND_COLOR = "rgba(0, 0, 0, 0.55)";
-export const OVERLAY_BAND_VERTICAL_PADDING = 48;
 export const OVERLAY_BOX_TEXT_PADDING = 32;
 
 export const FIRST_WORDS_COUNT = 3;

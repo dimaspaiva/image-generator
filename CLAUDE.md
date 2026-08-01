@@ -30,9 +30,10 @@ Requires **Node 24.18.1** exactly (see `engines` in `package.json`).
 - **Pairing**: cross-join, not 1:1. `Q` questions × `N` images = `Q * N` posts. Loop order is
   outer = questions, inner = images (Q1×I1, Q1×I2, ..., Q2×I1, ...).
 - **Canvas**: 1080×1350 (4:5 portrait), background cover-cropped to fit.
-- **Overlay style**: centered question text, bold white sans-serif, semi-transparent dark band
-  behind it, word-wrapped. No branding/logo compositing — background images can carry their own
-  branding.
+- **Overlay style**: centered question text, white sans-serif, word-wrapped, rendered directly
+  on the photo with **no background band** (removed by request — text only, nothing behind it).
+  Background images need enough natural contrast for the text to stay readable. No branding/logo
+  compositing — background images can carry their own branding.
 - **Selective bold text**: wrap word(s)/phrases in `**double asterisks**` inside a `question`
   string to render just those words bold on the image; everything else renders in regular
   weight (this is the default now — questions with no `**` markup render fully regular, not
@@ -41,11 +42,10 @@ Requires **Node 24.18.1** exactly (see `engines` in `package.json`).
   asterisks in the caption CSV.
 - **Per-image text positioning (`input/margins.json`, optional)**: keyed by image filename,
   CSS-style `{ top, right, bottom, left }` in pixels against the fixed 1080x1350 canvas. These
-  define a box inset from the canvas edges; the band is resized/repositioned to exactly fill
-  that box (not just padding around an auto-sized band), so asymmetric margins move the band's
-  position, not just its size. Images with no entry (or a missing file entirely) fall back to
-  the default auto-sized, vertically-centered, full-width band — this file is optional/partial by
-  design.
+  define a box inset from the canvas edges that the question text is centered within, so
+  asymmetric margins move where the text sits on the image. Images with no entry (or a missing
+  file entirely) fall back to the default: text vertically centered on the full canvas — this
+  file is optional/partial by design.
 - **Filename scheme**: `<first-3-words-of-question-slug>_<first-word-of-image-filename>_<timestamp>.jpg`
   — e.g. `qual-e-a_design_20260801T093429105.jpg`. The image-name word is the first
   hyphen/underscore/space-separated token of the background image's filename (extension

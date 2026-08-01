@@ -1,8 +1,6 @@
 import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
-  OVERLAY_BAND_COLOR,
-  OVERLAY_BAND_VERTICAL_PADDING,
   OVERLAY_BOX_TEXT_PADDING,
   OVERLAY_FONT_SIZE,
   OVERLAY_LINE_HEIGHT,
@@ -76,18 +74,16 @@ function renderTaggedLines(lines: TaggedWord[][], centerX: number, firstLineY: n
     .join("");
 }
 
-function buildAutoBandSvg(question: string, width: number, height: number): string {
+function buildCenteredTextSvg(question: string, width: number, height: number): string {
   const lines = wrapWords(parseBoldWords(question), OVERLAY_MAX_CHARS_PER_LINE);
   const lineHeightPx = OVERLAY_FONT_SIZE * OVERLAY_LINE_HEIGHT;
   const textBlockHeight = lines.length * lineHeightPx;
-  const bandHeight = textBlockHeight + OVERLAY_BAND_VERTICAL_PADDING * 2;
-  const bandY = (height - bandHeight) / 2;
-  const firstLineY = bandY + OVERLAY_BAND_VERTICAL_PADDING + OVERLAY_FONT_SIZE * 0.8;
+  const blockY = (height - textBlockHeight) / 2;
+  const firstLineY = blockY + OVERLAY_FONT_SIZE * 0.8;
 
   const textLines = renderTaggedLines(lines, width / 2, firstLineY);
 
   return `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="${bandY}" width="${width}" height="${bandHeight}" fill="${OVERLAY_BAND_COLOR}" />
     ${textLines}
   </svg>`;
 }
@@ -122,7 +118,6 @@ function buildFixedBoxSvg(
   const textLines = renderTaggedLines(lines, boxX + boxWidth / 2, firstLineY);
 
   return `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-    <rect x="${boxX}" y="${boxY}" width="${boxWidth}" height="${boxHeight}" fill="${OVERLAY_BAND_COLOR}" />
     ${textLines}
   </svg>`;
 }
@@ -135,6 +130,6 @@ export function buildOverlaySvg(
 ): Buffer {
   const svg = margins
     ? buildFixedBoxSvg(question, width, height, margins)
-    : buildAutoBandSvg(question, width, height);
+    : buildCenteredTextSvg(question, width, height);
   return Buffer.from(svg);
 }
